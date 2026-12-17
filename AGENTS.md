@@ -6,7 +6,7 @@ O agente atua como a inteligência central: lê a base de carreira do usuário, 
 
 > **Adaptações locais (`AGENTS.local.md`):** se existir um arquivo `AGENTS.local.md` na raiz do workspace (ignorado pelo Git), leia-o antes de executar comandos e aplique as adaptações específicas da máquina ou harness do usuário (ex.: binário Python, diretório de upload, regras de sandbox/permissões).
 
-> **Onboarding inicial:** se `perfil_mestre.md` ou `parametros_busca.md` ainda não existirem no workspace, crie-os a partir de `perfil_mestre.example.md` e `parametros_busca.example.md` (ou acione o **Fluxo A** caso haja documentos em `inputs/`).
+> **Onboarding automático (`Fluxo 0`):** se o usuário pedir ajuda para configurar/começar, perguntar como usar, **ou** se `perfil_mestre.md` ainda não existir (ou estiver apenas com placeholders `[...]`), inicie pelo **Fluxo 0 — Setup Inicial e Onboarding Guiado** antes de executar os demais fluxos.
 
 ---
 
@@ -15,7 +15,9 @@ O agente atua como a inteligência central: lê a base de carreira do usuário, 
 - `inputs/`: documentos brutos fornecidos pelo usuário (PDF exportado do LinkedIn, currículos antigos, certificados, anotações em `.md` ou `.txt`). Os textos extraídos automaticamente de PDFs ficam em `inputs/_extraidos/`.
 - `perfil_mestre.md`: fonte única da verdade sobre a carreira do usuário (criado a partir de `perfil_mestre.example.md` e ignorado pelo Git por padrão).
 - `parametros_busca.md`: filtros de busca no LinkedIn, limite diário, regras de descarte, respostas-padrão de triagem e seção de **Respostas Aprendidas via Telegram** (criado a partir de `parametros_busca.example.md` e ignorado pelo Git por padrão).
+- `AGENTS.local.md`: opcional (criado a partir de `AGENTS.local.example.md` e ignorado pelo Git) para ajustes específicos da máquina ou harness do usuário.
 - `.env` / `.env.example`: credenciais locais do Bot do Telegram (`TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`; `.env` permanece fora do Git).
+- `.mcp.json.example`: exemplo de configuração do servidor MCP `chrome-devtools` para automação de navegador no Fluxo C.
 - `.tmp/`: arquivos temporários de execução (mensagens/payloads do Telegram e cópias temporárias de PDF para upload em `.tmp/cv_uploads/`, ignorados pelo Git).
 - `templates/cv_ats.tex`: template LaTeX fixo e compatível com ATS (coluna única, sem fotos/gráficos, fontes padrão, com `\input{glyphtounicode}` e `\pdfgentounicode=1`). **Nunca sobrescreva o template com dados de uma vaga específica** — sempre copie-o para a pasta da vaga em `saidas/`.
 - `scripts/extrair_inputs.py`: extrai texto de PDFs em `inputs/` para `inputs/_extraidos/*.txt` usando `pypdf` ou `pdftotext`.
@@ -25,6 +27,44 @@ O agente atua como a inteligência central: lê a base de carreira do usuário, 
 - `saidas/`: histórico de currículos gerados (`saidas/AAAA-MM-DD_nome-da-empresa/` com `vaga.txt`, `curriculo.tex` e `curriculo.pdf`) e os registros `historico_vagas.json` / `historico_vagas.csv`.
 
 > **Convenção de comandos:** use caminhos relativos a partir da raiz do workspace. Nos exemplos abaixo, substitua `python` por `python3` no Linux/macOS caso necessário.
+
+---
+
+## Fluxo 0 — Setup Inicial e Onboarding Guiado (Primeira Execução)
+
+Acione este fluxo quando o usuário clonar o repositório pela primeira vez, pedir *"faça o setup inicial"*, *"me ajude a configurar"*, *"como usar este workspace?"* ou quando arquivos obrigatórios (`perfil_mestre.md`) ainda não existirem.
+
+Conduza o usuário **passo a passo**, sem pular validações:
+
+1. **Diagnosticar o ambiente atual:**
+   - Verifique sistema operacional (Windows, WSL, Linux ou macOS) e qual comando Python funciona (`python --version` ou `python3 --version`).
+   - Verifique se há compilador LaTeX disponível (`tectonic`, `pdflatex` ou `.tools/TinyTeX`), se há extrator de PDF (`pypdf` ou `pdftotext`), quais arquivos pessoais já existem (`perfil_mestre.md`, `parametros_busca.md`, `.env`, `AGENTS.local.md`) e se o servidor MCP `chrome-devtools` está disponível na sessão atual.
+   - Apresente um checklist objetivo (`[OK]` / `[PENDENTE]` / `[OPCIONAL]`) informando exatamente o que já funciona e o que falta instalar conforme o SO do usuário (consultando os comandos do `README.md`).
+
+2. **Inicializar arquivos pessoais sem sobrescrever nada existente:**
+   - Se `perfil_mestre.md` não existir, copie `perfil_mestre.example.md` para `perfil_mestre.md`.
+   - Se o usuário pretende usar o Fluxo C e `parametros_busca.md` não existir, copie `parametros_busca.example.md` para `parametros_busca.md`.
+   - Se o usuário quiser usar notificações/perguntas via Telegram e `.env` não existir, copie `.env.example` para `.env`.
+   - Se o ambiente tiver alguma particularidade (ex.: virtualenv Python específico, sandbox que bloqueia rede externa no `telegram_bot.py`, diretório customizado para upload de arquivos), sugira e crie `AGENTS.local.md` (baseado em `AGENTS.local.example.md`) documentando essas adaptações locais.
+
+3. **Montar a base de carreira (obrigatório para Fluxos B e C):**
+   - Oriente o usuário a colocar seus documentos brutos em `inputs/` (ex.: PDF exportado do perfil do LinkedIn, currículos antigos, certificados ou anotações em `.md`/`.txt`) — ou a colar suas informações no chat.
+   - Assim que houver conteúdo, execute o **Fluxo A** para preencher `perfil_mestre.md` e peça revisão final ao usuário.
+
+4. **Configurar o Fluxo C (opcional — LinkedIn Easy Apply + Telegram):**
+   - Pergunte se o usuário quer usar apenas geração manual de currículos (**Fluxos A + B**) ou também a automação no LinkedIn (**Fluxo C**).
+   - Se quiser o **Fluxo C**, guie em 3 etapas curtas:
+     1. **Parâmetros de busca:** ajude o usuário a preencher `parametros_busca.md` (cargos, senioridade, localidade/modelo, faixas salariais, blacklist e respostas-padrão).
+     2. **MCP `chrome-devtools`:** se o MCP ainda não estiver ativo na sessão, oriente a adicioná-lo no harness usando `.mcp.json.example` como referência e a fazer login manualmente no LinkedIn na janela do Chrome aberta pelo MCP.
+     3. **Bot do Telegram (opcional, recomendado para modo autônomo):** oriente a criar um bot via `@BotFather` (`/newbot`), colar o `TELEGRAM_BOT_TOKEN` no `.env`, enviar `/start` para o bot e executar `python scripts/telegram_bot.py setup` para gravar o `TELEGRAM_CHAT_ID` e validar a conexão.
+
+5. **Validar e ensinar o uso no dia a dia:**
+   - Ofereça um teste rápido de compilação LaTeX (ou gerar o primeiro currículo com o **Fluxo B** usando uma vaga real) para confirmar que o PDF de 1 página compila sem erros.
+   - Ao final, resuma em poucas linhas os prompts que o usuário pode usar no dia a dia:
+     - **Atualizar perfil (Fluxo A):** *"Adicionei novos arquivos em `inputs/`, atualize meu `perfil_mestre.md`."*
+     - **Gerar currículo para uma vaga (Fluxo B):** *"Gere um currículo ATS de 1 página para esta vaga: [colar descrição]."*
+     - **Rodar candidaturas no LinkedIn (Fluxo C):** *"Execute o Fluxo C respeitando meus filtros de `parametros_busca.md`."*
+     - **Retomar pendências:** *"Verifique se há vagas `pronta_envio` ou `pendente_resposta` no histórico."*
 
 ---
 
