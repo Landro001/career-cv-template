@@ -1,0 +1,145 @@
+% ==============================================================================
+% Template de Currículo ATS — Coluna Única, Limpo e Compatível com Leitores ATS
+% Compatível com pdfLaTeX (com glyphtounicode/pdfgentounicode) e Tectonic/XeLaTeX
+% ==============================================================================
+\documentclass[10pt,a4paper]{article}
+
+% --- Codificação, Fontes e Compatibilidade ATS ---
+% Em pdfLaTeX: garante mapeamento completo de glifos para Unicode (ATS).
+% Em Tectonic/XeLaTeX: usa fontspec com Unicode nativo no PDF.
+\ifdefined\pdfgentounicode
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+\fi
+
+% --- Layout e Margens (priorizando 1 página limpa) ---
+\usepackage[a4paper, top=1.3cm, bottom=1.3cm, left=1.5cm, right=1.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% --- Configurações Gerais ATS ---
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\urlstyle{same}
+
+% --- Estilo das Seções ---
+\titleformat{\section}
+  {\large\bfseries\scshape\raggedright}
+  {}
+  {0em}
+  {}
+  [\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+
+% --- Listas Compactas ---
+\setlist[itemize]{
+  leftmargin=1.2em,
+  topsep=2pt,
+  itemsep=1.5pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+% --- Macros Semânticas ---
+% Cabeçalho: \cvCabecalho{Nome}{Subtítulo/Cargo Alvo}{Linha de Contato}
+\newcommand{\cvCabecalho}[3]{%
+  \begin{center}
+    {\LARGE\bfseries #1}\\[3pt]
+    \if\relax\detokenize{#2}\relax\else
+      {\normalsize #2}\\[2pt]
+    \fi
+    {\small #3}
+  \end{center}
+  \vspace{-6pt}
+}
+
+% Item de Experiência: \cvExperiencia{Cargo}{Período}{Empresa}{Localização}
+\newcommand{\cvExperiencia}[4]{%
+  \vspace{2pt}
+  \textbf{#1} \hfill \textbf{#2}\\
+  \textit{#3} \hfill \textit{#4}
+  \vspace{-2pt}
+}
+
+% Item de Projeto: \cvProjeto{Nome do Projeto}{Tecnologias/Link}{Período}
+\newcommand{\cvProjeto}[3]{%
+  \vspace{2pt}
+  \textbf{#1} \textbar{} \textit{#2} \hfill \textbf{#3}
+  \vspace{-2pt}
+}
+
+% Item de Formação: \cvFormacao{Curso e Grau}{Período}{Instituição}{Localização}
+\newcommand{\cvFormacao}[4]{%
+  \vspace{2pt}
+  \textbf{#1} \hfill \textbf{#2}\\
+  \textit{#3} \hfill \textit{#4}
+  \vspace{2pt}
+}
+
+% Linha de Habilidade: \cvHabilidade{Categoria}{Itens}
+\newcommand{\cvHabilidade}[2]{%
+  \textbf{#1:} #2\par\vspace{1pt}
+}
+
+% ==============================================================================
+\begin{document}
+
+% --- CABEÇALHO ---
+\cvCabecalho
+  {SEU NOME COMPLETO}
+  {Cargo ou Área Alvo}
+  {Cidade, UF \textbar{} \href{mailto:seu.email@exemplo.com}{seu.email@exemplo.com} \textbar{} +55 (11) 99999-9999 \textbar{} \href{https://linkedin.com/in/seu-perfil}{linkedin.com/in/seu-perfil} \textbar{} \href{https://github.com/seu-usuario}{github.com/seu-usuario}}
+
+% --- RESUMO PROFISSIONAL ---
+\section{Resumo Profissional}
+Profissional com experiência em [área principal], especializado em [competências-chave alinhadas à vaga]. Histórico comprovado em [resultado concreto real extraído do perfil mestre].
+
+% --- EXPERIÊNCIA PROFISSIONAL ---
+\section{Experiência Profissional}
+
+\cvExperiencia{Cargo Ocupado}{MM/AAAA -- Atual}{Nome da Empresa}{Cidade, UF (Remoto)}
+\begin{itemize}
+  \item Realização orientada a impacto com verbo de ação, contexto técnico e métrica real do perfil mestre.
+  \item Outra contribuição diretamente aderente aos requisitos obrigatórios da vaga.
+\end{itemize}
+
+\cvExperiencia{Cargo Anterior}{MM/AAAA -- MM/AAAA}{Empresa Anterior}{Cidade, UF}
+\begin{itemize}
+  \item Entrega relevante destacando palavras-chave da vaga e resultados verificáveis.
+\end{itemize}
+
+% --- PROJETOS RELEVANTES (opcional — incluir quando agregar à vaga) ---
+\section{Projetos Relevantes}
+
+\cvProjeto{Nome do Projeto}{Tecnologia A, Tecnologia B}{AAAA}
+\begin{itemize}
+  \item Descrição objetiva do problema resolvido, solução implementada e resultado obtido.
+\end{itemize}
+
+% --- FORMAÇÃO ACADÊMICA ---
+\section{Formação Acadêmica}
+
+\cvFormacao{Grau em Nome do Curso}{AAAA -- AAAA}{Nome da Instituição}{Cidade, UF}
+
+% --- HABILIDADES TÉCNICAS ---
+\section{Habilidades Técnicas}
+\cvHabilidade{Linguagens}{Item 1, Item 2, Item 3}
+\cvHabilidade{Frameworks e Ferramentas}{Item 1, Item 2, Item 3}
+\cvHabilidade{Dados e Infraestrutura}{Item 1, Item 2, Item 3}
+
+% --- CERTIFICAÇÕES E IDIOMAS ---
+\section{Certificações e Idiomas}
+\textbf{Certificações:} Nome da Certificação (Instituição, AAAA).\par\vspace{1pt}
+\textbf{Idiomas:} Português (Nativo), Inglês (Nível).\par
+
+\end{document}

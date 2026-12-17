@@ -1,0 +1,63 @@
+# ==============================================================================
+# .gitignore — Template Compartilhável (Gerador Local de Currículos ATS)
+# ==============================================================================
+# Por padrão, este .gitignore protege seus dados pessoais, currículos gerados,
+# credenciais e adaptações locais para evitar vazamento acidental no Git.
+# Se você usar o projeto em um repositório PRIVADO pessoal e quiser versionar
+# seu perfil/saídas como backup, basta comentar as linhas da seção abaixo.
+
+# --- Dados pessoais e histórico local (protegidos por padrão) ---
+perfil_mestre.md
+parametros_busca.md
+inputs/*
+!inputs/.gitkeep
+saidas/*
+!saidas/.gitkeep
+
+# --- Credenciais e overrides locais do ambiente/agente ---
+.env
+.env.*
+!.env.example
+.mcp.json
+AGENTS.local.md
+
+# --- Temporários de execução e ferramentas portáteis locais ---
+.tmp/
+.tools/
+
+# --- Sistema Operacional (macOS / Windows / Linux) ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+*~
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# --- Arquivos auxiliares e temporários de LaTeX ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.bbl
+*.blg
+templates/*.pdf
+
+# --- Editores / IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
